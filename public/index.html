@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cover Letter Writer — AI Powered</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f13;
+      --surface: #18181f;
+      --surface2: #1e1e28;
+      --border: #2a2a38;
+      --accent: #7c6aff;
+      --accent2: #a78bfa;
+      --text: #e8e8f0;
+      --muted: #8888a0;
+      --success: #34d399;
+      --radius: 12px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 40px;
+      padding-top: 20px;
+    }
+
+    .hero .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(124,106,255,0.15);
+      border: 1px solid rgba(124,106,255,0.3);
+      color: var(--accent2);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff 30%, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: '';
+      display: inline-block;
+      width: 3px;
+      height: 14px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    label span.req { color: var(--accent2); margin-left: 2px; }
+
+    input, textarea, select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      resize: vertical;
+    }
+
+    input::placeholder, textarea::placeholder { color: #55556a; }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124,106,255,0.15);
+    }
+
+    select option { background: var(--surface2); }
+
+    textarea.tall { min-height: 140px; }
+    textarea.short { min-height: 80px; }
+
+    .tone-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .tone-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .tone-btn:hover { border-color: var(--accent); color: var(--text); }
+    .tone-btn.active {
+      background: rgba(124,106,255,0.15);
+      border-color: var(--accent);
+      color: var(--accent2);
+    }
+
+    .generate-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), #9f7aea);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 24px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.2s, transform 0.15s;
+      letter-spacing: 0.02em;
+    }
+
+    .generate-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .generate-btn:active { transform: translateY(0); }
+    .generate-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .output-card {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .output-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 14px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .action-btn:hover { border-color: var(--accent); color: var(--text); }
+    .action-btn.copied { border-color: var(--success); color: var(--success); }
+
+    .output-box {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--text);
+      min-height: 420px;
+      white-space: pre-wrap;
+      font-family: "Georgia", serif;
+      overflow-y: auto;
+    }
+
+    .placeholder-text {
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      min-height: 380px;
+      gap: 12px;
+    }
+
+    .placeholder-text svg {
+      opacity: 0.3;
+    }
+
+    .typing-cursor {
+      display: inline-block;
+      width: 2px;
+      height: 16px;
+      background: var(--accent2);
+      margin-left: 2px;
+      animation: blink 0.9s infinite;
+      vertical-align: text-bottom;
+    }
+
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .tip {
+      background: rgba(124,106,255,0.08);
+      border: 1px solid rgba(124,106,255,0.2);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 16px;
+      line-height: 1.5;
+    }
+
+    .tip strong { color: var(--accent2); }
+
+    .char-count {
+      font-size: 11px;
+      color: #55556a;
+      text-align: right;
+      margin-top: 3px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+
+    /* Resume Upload */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--accent);
+      background: rgba(124,106,255,0.06);
+    }
+
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-icon {
+      width: 36px;
+      height: 36px;
+      background: rgba(124,106,255,0.12);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+    }
+
+    .upload-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    .upload-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .upload-sub span {
+      color: var(--accent2);
+      font-weight: 600;
+    }
+
+    .resume-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .resume-status.parsing {
+      border-color: rgba(124,106,255,0.4);
+    }
+
+    .resume-status.success {
+      border-color: rgba(52,211,153,0.4);
+    }
+
+    .resume-status.error {
+      border-color: rgba(248,113,113,0.4);
+      color: #f87171;
+    }
+
+    .resume-status .file-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .remove-resume {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px;
+      line-height: 1;
+      transition: color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .remove-resume:hover { color: #f87171; }
+
+    .skills-preview {
+      background: rgba(52,211,153,0.06);
+      border: 1px solid rgba(52,211,153,0.2);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #a7f3d0;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      max-height: 100px;
+      overflow-y: auto;
+    }
+
+    .skills-preview-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--success);
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="badge">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      Powered by Claude AI
+    </div>
+    <h1>Cover Letter Writer</h1>
+    <p>Paste the job description, describe your background — get a tailored cover letter in seconds.</p>
+  </div>
+
+  <div class="layout">
+
+    <!-- LEFT: Input Form -->
+    <div class="card">
+      <div class="card-title">Your Details</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Your Full Name</label>
+          <input type="text" id="fullName" placeholder="Jane Doe" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="email" placeholder="jane@email.com" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Phone <span style="font-size:11px;color:#55556a">(optional)</span></label>
+        <input type="text" id="phone" placeholder="+1 (555) 000-0000" />
+      </div>
+
+      <div class="divider"></div>
+      <div class="card-title">Job Opening</div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Job Title <span class="req">*</span></label>
+          <input type="text" id="jobTitle" placeholder="Senior Product Manager" />
+        </div>
+        <div class="form-group">
+          <label>Company Name <span class="req">*</span></label>
+          <input type="text" id="companyName" placeholder="Acme Corp" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Job Description <span class="req">*</span></label>
+        <textarea class="tall" id="jobDescription" placeholder="Paste the full job description here — responsibilities, requirements, skills needed..."></textarea>
+        <div class="char-count" id="jdCount">0 chars</div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="card-title">Your Background</div>
+
+      <!-- Resume Upload -->
+      <div id="uploadZone" class="upload-zone">
+        <input type="file" id="resumeFile" accept=".pdf,.docx,.txt" />
+        <div class="upload-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div class="upload-label">Upload your Resume</div>
+        <div class="upload-sub">Drag & drop or <span>browse</span> · PDF, DOCX, TXT</div>
+      </div>
+
+      <!-- Status row (hidden until file chosen) -->
+      <div id="resumeStatus" class="resume-status" style="display:none">
+        <svg id="resumeStatusIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="file-name" id="resumeFileName"></span>
+        <span id="resumeStatusText" style="color:var(--muted);font-size:12px;flex-shrink:0"></span>
+        <button class="remove-resume" id="removeResumeBtn" title="Remove resume">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <!-- Extracted skills preview (hidden until parsed) -->
+      <div id="skillsPreview" style="display:none">
+        <div class="skills-preview-label">Extracted from resume</div>
+        <div class="skills-preview" id="skillsPreviewText"></div>
+      </div>
+
+      <div class="form-group">
+        <label>Your Skills, Experience & Achievements <span class="req">*</span></label>
+        <textarea class="tall" id="yourBackground" placeholder="e.g. 5 years PM at fintech startups, led 3 product launches, reduced churn by 30%, proficient in SQL and A/B testing, MBA from XYZ...&#10;&#10;Or upload your resume above to auto-fill this field."></textarea>
+        <div class="char-count" id="bgCount">0 chars</div>
+      </div>
+
+      <div class="form-group">
+        <label>Extra Instructions <span style="font-size:11px;color:#55556a">(optional)</span></label>
+        <textarea class="short" id="extraInstructions" placeholder="e.g. Mention my remote work experience, keep it under 300 words, highlight leadership skills..."></textarea>
+      </div>
+
+      <div class="divider"></div>
+      <div class="card-title">Tone</div>
+
+      <div class="tone-grid" id="toneGrid">
+        <button class="tone-btn active" data-tone="professional">Professional</button>
+        <button class="tone-btn" data-tone="enthusiastic">Enthusiastic</button>
+        <button class="tone-btn" data-tone="concise">Concise</button>
+        <button class="tone-btn" data-tone="creative">Creative</button>
+      </div>
+
+      <button class="generate-btn" id="generateBtn" onclick="generateLetter()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        Generate Cover Letter
+      </button>
+
+      <div class="tip">
+        <strong>Tip:</strong> The more detail you add about your background and the fuller the job description, the more tailored and powerful your cover letter will be.
+      </div>
+    </div>
+
+    <!-- RIGHT: Output -->
+    <div class="card output-card">
+      <div class="output-header">
+        <div class="card-title" style="margin-bottom:0">Generated Letter</div>
+        <div class="output-actions">
+          <button class="action-btn" id="copyBtn" onclick="copyLetter()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+          <button class="action-btn" id="downloadBtn" onclick="downloadLetter()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download
+          </button>
+          <button class="action-btn" onclick="clearOutput()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <div class="output-box" id="outputBox">
+        <div class="placeholder-text" id="placeholder">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <polyline points="10 9 9 9 8 9"/>
+          </svg>
+          <span>Your cover letter will appear here</span>
+          <span style="font-size:12px">Fill in the form and click Generate</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let selectedTone = "professional";
+    let generatedText = "";
+    let isGenerating = false;
+
+    // Tone buttons
+    document.querySelectorAll(".tone-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tone-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedTone = btn.dataset.tone;
+      });
+    });
+
+    // Char counters
+    document.getElementById("jobDescription").addEventListener("input", function() {
+      document.getElementById("jdCount").textContent = this.value.length + " chars";
+    });
+    document.getElementById("yourBackground").addEventListener("input", function() {
+      document.getElementById("bgCount").textContent = this.value.length + " chars";
+    });
+
+    // ── Resume Upload ──────────────────────────────────────────
+    const resumeFileInput = document.getElementById("resumeFile");
+    const uploadZone      = document.getElementById("uploadZone");
+    const resumeStatus    = document.getElementById("resumeStatus");
+    const resumeFileName  = document.getElementById("resumeFileName");
+    const resumeStatusText = document.getElementById("resumeStatusText");
+    const resumeStatusIcon = document.getElementById("resumeStatusIcon");
+    const skillsPreview   = document.getElementById("skillsPreview");
+    const skillsPreviewText = document.getElementById("skillsPreviewText");
+
+    // Drag-over highlight
+    uploadZone.addEventListener("dragover", e => { e.preventDefault(); uploadZone.classList.add("drag-over"); });
+    uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("drag-over"));
+    uploadZone.addEventListener("drop", e => { e.preventDefault(); uploadZone.classList.remove("drag-over"); });
+
+    resumeFileInput.addEventListener("change", () => {
+      const file = resumeFileInput.files[0];
+      if (file) handleResumeUpload(file);
+    });
+
+    document.getElementById("removeResumeBtn").addEventListener("click", () => {
+      resumeFileInput.value = "";
+      resumeStatus.style.display = "none";
+      skillsPreview.style.display = "none";
+      uploadZone.style.display = "";
+      document.getElementById("yourBackground").value = "";
+      document.getElementById("bgCount").textContent = "0 chars";
+    });
+
+    async function handleResumeUpload(file) {
+      // Show status row, hide upload zone
+      uploadZone.style.display = "none";
+      resumeStatus.style.display = "flex";
+      resumeStatus.className = "resume-status parsing";
+      resumeFileName.textContent = file.name;
+      resumeStatusText.textContent = "Parsing…";
+      resumeStatusIcon.setAttribute("stroke", "#a78bfa");
+      skillsPreview.style.display = "none";
+
+      const formData = new FormData();
+      formData.append("resume", file);
+
+      try {
+        const res = await fetch("/api/parse-resume", { method: "POST", body: formData });
+        const data = await res.json();
+
+        if (!res.ok) throw new Error(data.error || "Parse failed");
+
+        // Success — fill background textarea
+        const bg = document.getElementById("yourBackground");
+        bg.value = data.summary;
+        document.getElementById("bgCount").textContent = data.summary.length + " chars";
+
+        resumeStatus.className = "resume-status success";
+        resumeStatusText.textContent = "Extracted";
+        resumeStatusIcon.setAttribute("stroke", "#34d399");
+
+        // Show mini preview
+        skillsPreviewText.textContent = data.summary;
+        skillsPreview.style.display = "block";
+
+      } catch (err) {
+        resumeStatus.className = "resume-status error";
+        resumeStatusText.textContent = "";
+        resumeFileName.textContent = "Error: " + err.message;
+        resumeStatusIcon.setAttribute("stroke", "#f87171");
+      }
+    }
+    // ──────────────────────────────────────────────────────────
+
+    async function generateLetter() {
+      if (isGenerating) return;
+
+      const jobTitle = document.getElementById("jobTitle").value.trim();
+      const companyName = document.getElementById("companyName").value.trim();
+      const jobDescription = document.getElementById("jobDescription").value.trim();
+      const yourBackground = document.getElementById("yourBackground").value.trim();
+
+      if (!jobTitle || !companyName || !jobDescription || !yourBackground) {
+        alert("Please fill in all required fields (marked with *).");
+        return;
+      }
+
+      isGenerating = true;
+      generatedText = "";
+
+      const btn = document.getElementById("generateBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<div class="spinner"></div> Generating...`;
+
+      const outputBox = document.getElementById("outputBox");
+      document.getElementById("placeholder").style.display = "none";
+      outputBox.innerHTML = `<span id="streamText"></span><span class="typing-cursor"></span>`;
+
+      const payload = {
+        fullName: document.getElementById("fullName").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        jobTitle, companyName, jobDescription, yourBackground,
+        tone: selectedTone,
+        extraInstructions: document.getElementById("extraInstructions").value.trim(),
+      };
+
+      try {
+        const response = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+          const err = await response.json();
+          throw new Error(err.error || "Server error");
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        const streamEl = document.getElementById("streamText");
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          const lines = decoder.decode(value).split("\n");
+          for (const line of lines) {
+            if (line.startsWith("data: ")) {
+              const data = line.slice(6);
+              if (data === "[DONE]") break;
+              try {
+                const { text } = JSON.parse(data);
+                generatedText += text;
+                streamEl.textContent = generatedText;
+                outputBox.scrollTop = outputBox.scrollHeight;
+              } catch {}
+            }
+          }
+        }
+
+        // Remove cursor
+        document.querySelector(".typing-cursor")?.remove();
+
+      } catch (err) {
+        outputBox.innerHTML = `<span style="color:#f87171">Error: ${err.message}</span>`;
+      } finally {
+        isGenerating = false;
+        btn.disabled = false;
+        btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Regenerate`;
+      }
+    }
+
+    function copyLetter() {
+      if (!generatedText) return;
+      navigator.clipboard.writeText(generatedText).then(() => {
+        const btn = document.getElementById("copyBtn");
+        btn.classList.add("copied");
+        btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+        setTimeout(() => {
+          btn.classList.remove("copied");
+          btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy`;
+        }, 2000);
+      });
+    }
+
+    function downloadLetter() {
+      if (!generatedText) return;
+      const blob = new Blob([generatedText], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      const jobTitle = document.getElementById("jobTitle").value.trim().replace(/\s+/g, "_") || "cover_letter";
+      a.download = `cover_letter_${jobTitle}.txt`;
+      a.click();
+    }
+
+    function clearOutput() {
+      generatedText = "";
+      const outputBox = document.getElementById("outputBox");
+      outputBox.innerHTML = `<div class="placeholder-text" id="placeholder">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <polyline points="10 9 9 9 8 9"/>
+        </svg>
+        <span>Your cover letter will appear here</span>
+        <span style="font-size:12px">Fill in the form and click Generate</span>
+      </div>`;
+      const btn = document.getElementById("generateBtn");
+      btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Generate Cover Letter`;
+    }
+  </script>
+</body>
+</html>
