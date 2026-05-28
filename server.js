@@ -6,6 +6,7 @@ const multer = require("multer");
 const pdfParse = require("pdf-parse");
 const mammoth = require("mammoth");
 const path = require("path");
+const fs = require("fs");
 
 const app = express();
 app.use(cors());
@@ -13,6 +14,13 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+
+// Load few-shot examples once at startup
+const examplesPath = path.join(__dirname, "examples.json");
+const coverLetterExamples = JSON.parse(fs.readFileSync(examplesPath, "utf-8"));
+const fewShotBlock = coverLetterExamples
+  .map((ex, i) => `--- EXAMPLE ${i + 1}: ${ex.title} ---\n${ex.letter}`)
+  .join("\n\n");
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -110,11 +118,20 @@ app.post("/api/generate", async (req, res) => {
   };
 
   const systemPrompt = `You are an expert career coach and cover letter writer.
-You craft highly tailored, compelling cover letters that match the specific job requirements.
-Never use generic filler phrases like "I am writing to express my interest".
-Mirror keywords from the job description naturally.
-Keep the letter between 3-4 paragraphs, under 400 words.
-Output ONLY the cover letter text — no subject line, no extra commentary.`;
+You have been trained on the following real-world accepted cover letter examples.
+Study their structure, tone, opening style, how they connect experience to the role, use of specific achievements, and closing approach.
+Write every cover letter in a similar high-quality style.
+
+${fewShotBlock}
+
+--- YOUR WRITING RULES ---
+- Open with a strong, specific hook — never use "I am writing to express my interest"
+- Connect the applicant's background directly to the company's mission or needs
+- Use specific achievements and numbers wherever available
+- Mirror keywords from the job description naturally
+- End with a confident, action-oriented closing
+- Keep the letter to 3-4 paragraphs, under 400 words
+- Output ONLY the cover letter text — no subject line, no extra commentary`;
 
   const userPrompt = `Write a cover letter with a ${toneMap[tone] || "professional"} tone.
 
